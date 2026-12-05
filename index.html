@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075064">
+
+<title>SAVI CREATION EDUCATION | SAVI Keyboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5f7;
+  color: #123b48;
+}
+
+header {
+  background: white;
+  text-align: center;
+  padding: 25px 12px;
+  border-bottom: 4px solid #d7194b;
+}
+
+.logo {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.brand {
+  color: #075064;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 12px 0 4px;
+}
+
+.brand span {
+  color: #d7194b;
+}
+
+.subtitle {
+  color: #647780;
+  font-size: 13px;
+}
+
+.container {
+  width: 92%;
+  max-width: 650px;
+  margin: 25px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #00000010;
+}
+
+h2 {
+  text-align: center;
+  color: #075064;
+  margin-top: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.tab {
+  padding: 14px 8px;
+  border: 2px solid #075064;
+  border-radius: 10px;
+  background: white;
+  color: #075064;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: #075064;
+  color: white;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 8px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 125px;
+  padding: 15px;
+  border: 1px solid #ccd7dc;
+  border-radius: 12px;
+  font-size: 18px;
+  resize: vertical;
+  outline-color: #075064;
+}
+
+#output {
+  background: #f4fafb;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button.action {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 8px;
+  color: white;
+  background: #075064;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.clear {
+  background: #d7194b;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.status {
+  text-align: center;
+  color: #647780;
+  font-size: 13px;
+  min-height: 20px;
+  margin-top: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #667780;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="savi-logo.jpg"
+       class="logo"
+       alt="SAVI Creation Education Logo"
+       onerror="this.style.display='none'">
+
+  <div class="brand">
+    SAVI CREATION <span>EDUCATION</span>
+  </div>
+
+  <div class="subtitle">SAVI KEYBOARD</div>
+  <p>Smart Multi Language Converter</p>
+</header>
+
+<div class="container">
+
+<h2>🌐 SAVI Keyboard</h2>
+
+<div class="tabs">
+  <button class="tab active" data-mode="en-si"
+  onclick="selectMode('en-si',this)">
+    English → Sinhala
+  </button>
+
+  <button class="tab" data-mode="si-si"
+  onclick="selectMode('si-si',this)">
+    Singlish → Sinhala
+  </button>
+
+  <button class="tab" data-mode="si-ta"
+  onclick="selectMode('si-ta',this)">
+    Sinhala → Tamil
+  </button>
+</div>
+
+<label id="inputLabel">Enter English Text</label>
+
+<textarea id="input"
+placeholder="Type or paste your text here..."></textarea>
+
+<label id="outputLabel">Sinhala Result</label>
+
+<textarea id="output"
+readonly
+placeholder="Your result will appear here..."></textarea>
+
+<div class="buttons">
+  <button class="action" onclick="translateText()">
+    Translate
+  </button>
+
+  <button class="action" onclick="copyResult()">
+    Copy
+  </button>
+
+  <button class="action clear" onclick="clearText()">
+    Clear
+  </button>
+</div>
+
+<div class="status" id="status"></div>
+
+</div>
+
+<footer>
+  © 2026 SAVI CREATION EDUCATION<br>
+  All Rights Reserved
+</footer>
+
+<script>
+
+let currentMode = "en-si";
+
+// Singlish to Sinhala dictionary
+const dictionary = {
+  "mama":"මම",
+  "man":"මං",
+  "api":"අපි",
+  "oya":"ඔයා",
+  "oyata":"ඔයාට",
+  "oyaa":"ඔයා",
+  "mage":"මගේ",
+  "mata":"මට",
+  "thaththa":"තාත්තා",
+  "amma":"අම්මා",
+  "akka":"අක්කා",
+  "aiya":"අයියා",
+  "nangi":"නංගි",
+  "malli":"මල්ලි",
+  "adarei":"ආදරෙයි",
+  "aderi":"ආදරෙයි",
+  "adarai":"ආදරෙයි",
+  "epa":"එපා",
+  "ba":"බෑ",
+  "nae":"නැහැ",
+  "ne":"නේ",
+  "ow":"ඔව්",
+  "hari":"හරි",
+  "hondai":"හොඳයි",
+  "lassanai":"ලස්සනයි",
+  "kohomada":"කොහොමද",
+  "mokada":"මොකද",
+  "mokakda":"මොකක්ද",
+  "kiyada":"කීයද",
+  "karanna":"කරන්න",
+  "karanawa":"කරනවා",
+  "puluwan":"පුළුවන්",
+  "yanna":"යන්න",
+  "enna":"එන්න",
+  "inne":"ඉන්නේ",
+  "gedara":"ගෙදර",
+  "potha":"පොත",
+  "akuru":"අකුරු",
+  "sinhala":"සිංහල",
+  "suba":"සුබ",
+  "udasanak":"උදෑසනක්",
+  "rathriyak":"රාත්‍රියක්",
+  "istuthi":"ස්තුතියි",
+  "bohoma":"බොහොම",
+  "pin":"පින්",
+  "kiyanna":"කියන්න",
+  "balanna":"බලන්න",
+  "denna":"දෙන්න",
+  "gihin":"ගිහින්",
+  "enawa":"එනවා",
+  "yanawa":"යනවා",
+  "dan":"දැන්",
+  "ada":"අද",
+  "heta":"හෙට",
+  "issarahata":"ඉස්සරහට",
+  "lassanayi":"ලස්සනයි",
+  "oyala":"ඔයාලා",
+  "apiya":"අපි",
+  "mokak":"මොකක්",
+  "magee":"මගේ",
+  "hariyata":"හරියට",
+  "nadda":"නැද්ද",
+  "ekak":"එකක්",
+  "eka":"එක",
+  "thiyenawa":"තියෙනවා",
+  "thiyenne":"තියෙන්නේ"
+};
+
+function selectMode(mode, button) {
+  currentMode = mode;
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  const labels = {
+    "en-si": ["Enter English Text", "Sinhala Translation",
+              "Type English here..."],
+    "si-si": ["Enter Singlish Text", "Sinhala Output",
+              "Type Singlish here... Example: Mama oyata adarei"],
+    "si-ta": ["Enter Sinhala Text", "Tamil Translation",
+              "සිංහලෙන් මෙතැන ලියන්න..."]
+  };
+
+  document.getElementById("inputLabel").textContent =
+    labels[mode][0];
+
+  document.getElementById("outputLabel").textContent =
+    labels[mode][1];
+
+  document.getElementById("input").placeholder =
+    labels[mode][2];
+
+  document.getElementById("input").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("status").textContent = "";
+}
+
+function singlishConvert(text) {
+  return text.replace(/[A-Za-z]+/g, word => {
+    return dictionary[word.toLowerCase()] || word;
+  });
+}
+
+async function translateText() {
+  const input = document.getElementById("input").value.trim();
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+  const button = document.querySelector(".buttons button");
+
+  if (!input) {
+    status.textContent = "Please enter some text!";
+    return;
+  }
+
+  if (currentMode === "si-si") {
+    output.value = singlishConvert(input);
+    status.textContent =
+      "Singlish conversion completed. Unknown words remain unchanged.";
+    return;
+  }
+
+  const langPair = currentMode === "en-si" ? "en|si" : "si|ta";
+
+  button.disabled = true;
+  status.textContent = "Translating... Please wait.";
+
+  try {
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(input) +
+      "&langpair=" + langPair;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Network error");
+    }
+
+    const data = await response.json();
+
+    if (data.responseStatus !== 200) {
+      throw new Error(data.responseDetails || "Translation failed");
+    }
+
+    output.value = data.responseData.translatedText;
+
+    status.textContent =
+      "Translation completed successfully.";
+
+  } catch (error) {
+    status.textContent =
+      "Translation failed. Check your internet connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function copyResult() {
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!output.value) {
+    status.textContent = "Nothing to copy!";
+    return;
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(output.value)
+      .then(() => status.textContent = "Copied successfully!")
+      .catch(() => fallbackCopy());
+  } else {
+    fallbackCopy();
+  }
+
+  function fallbackCopy() {
+    output.select();
+    document.execCommand("copy");
+    status.textContent = "Copied!";
+  }
+}
+
+function clearText() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("status").textContent = "";
+}
+
+</script>
+</body>
+</html>
